@@ -59,6 +59,12 @@ install -Dpm 0755 %{_builddir}/%{name}-%{version}/%{_binaryname} %{buildroot}%{_
 
 
 %changelog
+* Sun Sep 27 2026 Binary package builder <builder@famillegratton.net> 1.6.0-1
+- chore: full build
+- chore: version bump
+- Multiple fixes in Alpine repo handling
+- chore: update changelog for 1.5.0-1
+
 * Fri Sep 25 2026 Binary package builder <builder@famillegratton.net> 1.5.0-1
 - feature: repo create --format apt --sign now also dumps the gpg dearmored public key
 - chore: update changelog for 1.4.1-1
