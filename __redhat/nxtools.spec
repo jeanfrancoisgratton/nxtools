@@ -59,6 +59,11 @@ install -Dpm 0755 %{_builddir}/%{name}-%{version}/%{_binaryname} %{buildroot}%{_
 
 
 %changelog
+* Mon Oct 12 2026 Binary package builder <builder@famillegratton.net> 1.6.0-2
+- Merge branch 'develop'
+- chore: test build on new archbuilder
+- chore: update changelog for 1.6.0-1
+
 * Sun Sep 27 2026 Binary package builder <builder@famillegratton.net> 1.6.0-1
 - chore: full build
 - chore: version bump
