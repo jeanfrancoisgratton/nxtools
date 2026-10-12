@@ -1,9 +1,9 @@
 {
   "softwarename": "nxtools",
   "binaryname": "nxtools",
-  "goversion": "1.27.1",
+  "goversion": "1.27.2",
   "versionnumber": "1.6.0",
-  "defaultreleasenumber": "1",
+  "defaultreleasenumber": "2",
   "description": "Nexus Repository Management tools",
   "maintainer": "J.F.Gratton \u003cjean-francois@famillegratton.net\u003e",
   "packager": "Package builder \u003cbuilder@famillegratton.net\u003e",
