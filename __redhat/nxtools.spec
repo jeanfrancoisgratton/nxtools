@@ -3,7 +3,7 @@
 %define _name nxtools
 %define _prefix /opt
 %define _version 1.6.0
-%define _rel 1
+%define _rel 2
 %define _arch x86_64
 %define _binaryname nxtools
 
@@ -59,6 +59,12 @@ install -Dpm 0755 %{_builddir}/%{name}-%{version}/%{_binaryname} %{buildroot}%{_
 
 
 %changelog
+* Sun Sep 27 2026 Binary package builder <builder@famillegratton.net> 1.6.0-1
+- chore: full build
+- chore: version bump
+- Multiple fixes in Alpine repo handling
+- chore: update changelog for 1.5.0-1
+
 * Fri Sep 25 2026 Binary package builder <builder@famillegratton.net> 1.5.0-1
 - feature: repo create --format apt --sign now also dumps the gpg dearmored public key
 - chore: update changelog for 1.4.1-1
