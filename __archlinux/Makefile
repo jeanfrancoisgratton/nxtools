@@ -38,7 +38,7 @@ PKG       := $(PKGDEST)/$(NAME)-$(VERSION)-$(PKGREL)-$(ARCH).$(PKGEXT)
 .PHONY: build release clean info
 
 build:
-	rm -rf src pkg
+	sudo rm -rf src pkg
 	PKGDEST=$(PKGDEST) makepkg --force --syncdeps --noconfirm
 
 release: build
@@ -61,7 +61,7 @@ release: build
 	${MAKE} clean
 
 clean:
-	rm -rf src pkg
+	sudo rm -rf src pkg
 
 info:
 	@echo "NAME    = $(NAME)"
