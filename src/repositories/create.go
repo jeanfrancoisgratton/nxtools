@@ -13,10 +13,11 @@ import (
 	"net/http"
 	"strings"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
 	"nxtools/rest"
 	"nxtools/shared"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
 )
 
 // CreateRepository creates a repository using the Repositories API.
@@ -106,7 +107,7 @@ func sendPayload(repo, blob string, payload []byte) *cerr.CustomError {
 	}
 
 	if !shared.QuietOutput {
-		fmt.Printf("%s %s using blob store %s\n", hftx.EnabledSign("Succesfully created repository"),
+		fmt.Printf("%s %s using blob store %s\n", hftx.EnabledSign("Successfully created repository"),
 			hftx.Green(repo), hftx.Green(blob))
 	}
 	return nil
