@@ -42,9 +42,13 @@ var blobListCmd = &cobra.Command{
 var blobRemoveCmd = &cobra.Command{
 	Use:     "remove",
 	Aliases: []string{"rm", "delete", "del"},
-	Example: "nxtools blob rm FLAGS blobstore",
-	Args:    cobra.ExactArgs(1),
-	Short:   "Removes a blobstore from the server",
+	Example: "nxtools blob rm FLAGS blobstore\n" +
+		"  nxtools blob rm --force alpineStore",
+	Args:  cobra.ExactArgs(1),
+	Short: "Removes a blobstore from the server",
+	Long: "Removes a blobstore from the server. A non-empty blobstore is refused unless --force is given;\n" +
+		"Nexus can leave blobs behind after the last repository using a store is deleted.\n" +
+		"Nexus still refuses to remove a blobstore that a repository or blobstore group uses.",
 	Run: func(cmd *cobra.Command, args []string) {
 		if err := blobstores.RemoveBlob(args[0]); err != nil {
 			fmt.Println(err.Error())
@@ -83,6 +87,8 @@ var blobCompactCmd = &cobra.Command{
 
 func init() {
 	blobCmd.AddCommand(blobListCmd, blobRemoveCmd, blobAddCmd, blobCompactCmd)
+
+	blobRemoveCmd.Flags().BoolVarP(&blobstores.ForceRemove, "force", "f", false, "Remove the blobstore even if it still contains assets")
 
 	blobAddCmd.Flags().StringVar(&blobstores.Blobtype, "type", "file", "Blob type (file, gcp, amazon, azure, group)")
 	blobAddCmd.Flags().StringVar(&blobstores.FileBlobPath, "path", "", "File blob path")

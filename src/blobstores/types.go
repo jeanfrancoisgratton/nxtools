@@ -27,6 +27,9 @@ var SoftQuotaLimit int64 = 0
 
 var SoftQuotaSummary = SoftQuotaStruct{Type: "spaceRemainingQuota", Limit: 0}
 
+// ForceRemove skips the "blob store must be empty" check in RemoveBlob
+var ForceRemove = false
+
 // ─── List / Summary ───────────────────────────────────────────────────────────
 
 // BlobStoreSummary is returned by GET /v1/blobstores
