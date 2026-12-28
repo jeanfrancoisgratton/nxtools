@@ -16,8 +16,9 @@ import (
 	"strings"
 	"time"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
 	"nxtools/env"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
 )
 
 // NewClient builds a Client from Config.

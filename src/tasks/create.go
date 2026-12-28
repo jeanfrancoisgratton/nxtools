@@ -13,10 +13,11 @@ import (
 	"net/http"
 	"strconv"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
 	"nxtools/rest"
 	"nxtools/shared"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v6/terminalfx"
 )
 
 // BlobCompactTaskParams collects everything needed to provision a

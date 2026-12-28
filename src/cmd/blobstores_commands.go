@@ -9,9 +9,10 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/spf13/cobra"
 	"nxtools/blobstores"
 	"nxtools/tasks"
+
+	"github.com/spf13/cobra"
 )
 
 var blobCmd = &cobra.Command{

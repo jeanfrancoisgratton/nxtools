@@ -13,10 +13,11 @@ import (
 	"path"
 	"path/filepath"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
 	"nxtools/rest"
 	"nxtools/shared"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v6/terminalfx"
 )
 
 // DownloadAsset downloads the content at rawURL and saves it to destFile.

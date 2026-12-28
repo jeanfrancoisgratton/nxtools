@@ -14,13 +14,14 @@ import (
 	"os"
 	"strings"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hfjson "github.com/jeanfrancoisgratton/helperFunctions/v5/prettyjson"
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
-	"github.com/jedib0t/go-pretty/v6/table"
-	"github.com/jedib0t/go-pretty/v6/text"
 	"nxtools/rest"
 	"nxtools/shared"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
+	hfjson "github.com/jeanfrancoisgratton/helperFunctions/v6/prettyjson"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v6/terminalfx"
+	"github.com/jedib0t/go-pretty/v6/table"
+	"github.com/jedib0t/go-pretty/v6/text"
 )
 
 // ListRepositories prints all repositories the configured user can browse.

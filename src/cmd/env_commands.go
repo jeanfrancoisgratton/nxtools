@@ -7,9 +7,10 @@ package cmd
 
 import (
 	"fmt"
+	"nxtools/env"
+
 	cerr "github.com/jeanfrancoisgratton/customError/v3"
 	"github.com/spf13/cobra"
-	"nxtools/env"
 )
 
 var envCmd = &cobra.Command{

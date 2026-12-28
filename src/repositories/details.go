@@ -13,9 +13,10 @@ import (
 	"net/url"
 	"strings"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
 	"nxtools/rest"
 	"nxtools/shared"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
 )
 
 func GetRepositorySummary(repoName string) (*RepositorySummary, *cerr.CustomError) {

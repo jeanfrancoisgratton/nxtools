@@ -11,11 +11,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
 	"nxtools/repositories"
 	"nxtools/shared"
 	"nxtools/tasks"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v6/terminalfx"
 )
 
 // formatsNeedingReindex lists repo formats whose metadata NxRM does not rebuild on its own after

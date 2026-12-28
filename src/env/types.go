@@ -9,6 +9,7 @@ var EnvConfigFile string
 var DebugMode = false
 
 // This structure holds the basic software config
+
 type EnvironmentStruct struct {
 	NexusServerUrl string `json:"NexusServerUrl"`
 	Username       string `json:"Username"`

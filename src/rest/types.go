@@ -17,6 +17,7 @@ import (
 //
 // fast-fail: protects connect / TLS handshake / header waits (seconds)
 // session-timeout: protects long-running operations that should complete (minutes)
+
 var FastFailTimeoutSeconds = 30
 var SessionTimeoutMinutes = 30
 
