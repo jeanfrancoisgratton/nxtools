@@ -2,7 +2,7 @@
   "softwarename": "nxtools",
   "binaryname": "nxtools",
   "goversion": "1.27.5",
-  "versionnumber": "1.8.0",
+  "versionnumber": "1.8.0-PRE",
   "defaultreleasenumber": "1",
   "description": "Nexus Repository Management tools",
   "maintainer": "J.F.Gratton \u003cjean-francois@famillegratton.net\u003e",
