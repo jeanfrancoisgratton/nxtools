@@ -14,12 +14,13 @@ import (
 	"os"
 	"text/tabwriter"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hfnet "github.com/jeanfrancoisgratton/helperFunctions/v5/networking"
-	hfjson "github.com/jeanfrancoisgratton/helperFunctions/v5/prettyjson"
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
 	"nxtools/rest"
 	"nxtools/shared"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
+	hfnet "github.com/jeanfrancoisgratton/helperFunctions/v6/networking"
+	hfjson "github.com/jeanfrancoisgratton/helperFunctions/v6/prettyjson"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v6/terminalfx"
 )
 
 func AssetInformation(assetID string) *cerr.CustomError {

@@ -8,7 +8,7 @@ package repositories
 import (
 	"os"
 
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v6/terminalfx"
 	"github.com/jedib0t/go-pretty/v6/table"
 	"github.com/jedib0t/go-pretty/v6/text"
 )
@@ -41,6 +41,25 @@ var supportedformats = []FormatStatusStruct{
 	{Name: "swift", SupportsHosted: &TrueVal, SupportsGrouped: &FalseVal, SupportsProxied: &FalseVal},
 	{Name: "terraform", SupportsHosted: &TrueVal, SupportsGrouped: &FalseVal, SupportsProxied: &FalseVal},
 	{Name: "yum", SupportsHosted: &TrueVal, SupportsGrouped: &FalseVal, SupportsProxied: &FalseVal},
+}
+
+// SupportedFormatNames returns the formats nxtools can create a repository of, for the given
+// repository type (hosted, proxy or group; anything else is treated as hosted).
+func SupportedFormatNames(repoType string) []string {
+	var names []string
+	for _, f := range supportedformats {
+		supported := f.SupportsHosted
+		switch repoType {
+		case "proxy":
+			supported = f.SupportsProxied
+		case "group":
+			supported = f.SupportsGrouped
+		}
+		if supported != nil && *supported {
+			names = append(names, f.Name)
+		}
+	}
+	return names
 }
 
 func getLogicalVal(supportedField *bool) string {

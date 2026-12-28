@@ -13,13 +13,14 @@ import (
 	"os"
 	"strings"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hf "github.com/jeanfrancoisgratton/helperFunctions/v5"
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
-	"github.com/jedib0t/go-pretty/v6/table"
-	"github.com/jedib0t/go-pretty/v6/text"
 	"nxtools/rest"
 	"nxtools/shared"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
+	hf "github.com/jeanfrancoisgratton/helperFunctions/v6"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v6/terminalfx"
+	"github.com/jedib0t/go-pretty/v6/table"
+	"github.com/jedib0t/go-pretty/v6/text"
 )
 
 // ListBlobs prints all blobs the configured user can browse.

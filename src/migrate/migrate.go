@@ -17,7 +17,7 @@ import (
 	"nxtools/tasks"
 
 	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v6/terminalfx"
 )
 
 // This implements a feature that does not currently exist in NxRM's API :

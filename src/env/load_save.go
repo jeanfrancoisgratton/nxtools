@@ -12,7 +12,7 @@ import (
 	"strings"
 
 	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hf "github.com/jeanfrancoisgratton/helperFunctions/v5"
+	hf "github.com/jeanfrancoisgratton/helperFunctions/v6/crypto"
 )
 
 func safeDecodePassword(s string) string {
@@ -31,13 +31,14 @@ func safeDecodePassword(s string) string {
 				decoded = s
 			}
 		}()
-		decoded = hf.DecodeString(s, "")
+		decoded, _ = hf.DecryptString(s, "")
 	}()
 
 	return decoded
 }
 
 // Load the JSON environment file in the user's config directory, and store it into a data type (struct)
+
 func LoadEnvironmentFile() (EnvironmentStruct, *cerr.CustomError) {
 	var payload EnvironmentStruct
 	var err error

@@ -5,8 +5,9 @@ This tool is a CLI-driven client to Nexus Repository Manager 3 servers.<br>It wi
 - authentication
 - blob store ops (list, delete, create, compact)
 - repo ops (list, create, delete, migrate, query type/supported formats)
-- asset ops (list, info, upload, download, fetch, delete)
+- asset ops (list, info, upload, download, fetch, delete, cleanup)
 - task ops (list, run, stop, create)
+- dynamic shell completion (bash, zsh)
 - more to come
 
 **TABLE OF CONTENTS**<br>
@@ -16,6 +17,7 @@ This tool is a CLI-driven client to Nexus Repository Manager 3 servers.<br>It wi
 [Build / Install requirements](#build-install-requirements)
 
 [Using the tool](#using-the-tool)
+- [Shell completion](#shell-completion)
 
 [Command summary](#command-summary)
 - [Blobs operations](#blobs-ops)
@@ -111,6 +113,23 @@ When you create your file, you will be prompted for a host, username, password a
 
 ## Using environment variables
 The tool will eventually support environment variables such as NEXUS_HOST, NEXUS_USER, NEXUS_PASSWD, but the config management code needs a bit of cleanup before I implement this
+
+<a id="shell-completion"></a>
+## Shell completion
+`nxtools completion bash` and `nxtools completion zsh` generate the completion scripts; `nxtools completion -h` shows how to install them.
+
+Completion is dynamic: on TAB, the script asks the `nxtools` binary for candidates, which queries the server when needed. Besides command and flag names, it completes:
+- repository names (shown with their format and type) wherever a command takes one, and the package names of that repository for `assets fetch`, `assets pkginfo` and `assets cleanup`
+- blob store names (`blob rm`, `blob compact`, `repo create`, `task create blob-compact`)
+- task IDs, shown with the task name; `task run` only offers tasks that aren't running, `task stop` only running ones
+- environment file names, for `env rm`, `env info` and the global `-e, --env` flag
+- the values of flags that take a fixed set of them (`repo create --format/--type/--writepolicy`, `task create blob-compact --schedule/--notify`, etc.), and local files or directories where a command expects them
+
+A few things worth knowing:
+- an `-e ENVIRONMENTFILE_NAME` typed on the command line is honoured: candidates come from that environment's server
+- asset IDs and download URLs aren't completed: they are opaque and span every repository. Get them from `nxtools assets ls REPO_NAME`
+- if the server is unreachable or returns an error, you simply get no candidates; completion gives up after 5 seconds rather than freezing the shell. To see the error, run what the script runs by hand, e.g. `nxtools __complete repo delete ""`
+- if you installed a completion script from an earlier version, there is nothing to regenerate: the script always asks the binary, so upgrading `nxtools` is enough
 
 <a id="command-summary"></a>
 # COMMAND SUMMARY
@@ -223,7 +242,7 @@ All you need is the download url, from `ntxools assets ls REPO_NAME`, as shown b
 ### Fetch the latest version of a package from a repo
 When you just want the newest build of a package and don't care to look up its download URL first, use `fetch`. It takes a repository and a package name (not a URL), resolves the latest version, and downloads its asset(s) into the current directory:
 
-`nxtools assets latest REPO_NAME PACKAGE_NAME`
+`nxtools assets fetch REPO_NAME PACKAGE_NAME`
 
 ### Assets information
 
@@ -254,6 +273,24 @@ Building /opt/bin/nxtools
 ### Delete an asset
 You first need to fetch the asset ID from `nxtools assets REPOSITORY_NAME`. This subcommand allows you to delete multiple assets in a single stroke :
 <img src="./images/assets_rm.png" alt="nxtools assets rm">
+
+### Clean up old versions of packages
+`nxtools assets cleanup [-n] REPO_NAME [PACKAGE_NAME1 PACKAGE_NAME2 ...]` deletes every asset of the named packages, except those of their latest version. If no package name is given, **every package in the repository** is cleaned up.
+
+Pass `-n, --dry-run` to see what would be deleted, without deleting anything. For example :
+```bash
+$ nxtools assets cleanup -n aptLocal nxtools
+ℹ️ Would delete nxtools_1.6.0-1_amd64.deb (version 1.6.0-1)
+ℹ️ Would delete nxtools_1.6.0-1_arm64.deb (version 1.6.0-1)
+ℹ️ Dry run: 2 asset(s) would be deleted from aptLocal, 2 latest asset(s) kept
+```
+
+A few notes worthy of attention :
+- The latest version is resolved the same way as `assets ls -l`, but separately for each architecture and directory (e.g. an alpine `<version>/<repository>` branch): if your `arm64` build lags behind the `amd64` one, the latest `arm64` build is kept, even though it is an older version. Likewise, a package published in both `edge/main` and `v3.20/main` keeps its latest build in each
+- `yum` and `apt` repositories are reindexed once, after the deletions (see [Reindexing repos](#reindexing-repos) below)
+- `raw` repositories (which carry no version information) and `docker` repositories (whose tags are not ordered versions) are refused, as are group repositories: run the cleanup against their member repositories instead
+- A package name that isn't found in the repository is reported and skipped; it's an error only if none of the given packages is found. A blank package name (e.g. an unset shell variable) is rejected, and never means "all packages"
+- Deletion stops at the first failure, which is reported; whatever was deleted before it is listed
 
 <a id="repos-ops"></a>
 ## Repositories operations
@@ -288,7 +325,7 @@ The most useful flags:
 ### Migrate a repo
 `nxtools repo migrate OLD_REPO NEW_REPO` copies the contents of `OLD_REPO` into `NEW_REPO`. By default the source assets are removed after a successful migration; pass `-k, --keep` to keep them.
 
-Pass `-l, --latest` to only migrate the newest version of each package, skipping older ones — the same latest-version resolution used by `assets ls -l` and `assets latest`.
+Pass `-l, --latest` to only migrate the newest version of each package, skipping older ones — the same latest-version resolution used by `assets ls -l` and `assets fetch`.
 
 If `NEW_REPO` doesn't exist yet, it's created automatically from `OLD_REPO`'s configuration. For `alpine` and `apt` sources, that auto-created target needs a signing key, using the same `--sign[=PATH]` / `--keyfile PATH [--passphrase PASS]` flags (and the same rules) as `repo create` above — note `-k` means `--keep` on this command, not `--keyfile`. For `apt`, the source repo's actual distribution is also carried over to the new repo automatically. For `alpine`, since uploads now require explicit `<version>/<repository>` coordinates (see [Upload an asset](#upload-an-asset-package-to-a-repo) above), each migrated asset's own coordinates are read from its source path and carried over automatically — you don't need to (and can't) pass `-d` to `repo migrate`.
 
@@ -298,11 +335,11 @@ Follows the usual pattern: `nxtools repo rm REPONAME`
 **Please be aware that this operation is irreversible, and *will* delete non-empty repos**
 
 ### Reindexing repos
-There is no longer a standalone `reindex` command. `yum` and `apt` repositories (the only formats that don't rebuild their own metadata) are now reindexed automatically by `nxtools assets upload` right after a successful upload — see [Upload an asset](#upload-an-asset-package-to-a-repo) above. All other formats (including Alpine, whose `APKINDEX` Nexus regenerates automatically on upload) never needed reindexing in the first place.
+There is no longer a standalone `reindex` command. `yum` and `apt` repositories (the only formats that don't rebuild their own metadata) are now reindexed automatically by `nxtools assets upload` right after a successful upload — see [Upload an asset](#upload-an-asset-package-to-a-repo) above — and by `nxtools assets cleanup` once its deletions are done. All other formats (including Alpine, whose `APKINDEX` Nexus regenerates automatically on upload) never needed reindexing in the first place.
 
 #### PRE-REQUISITES
 `nxtools` does not yet create reindex tasks (unlike blob-compact tasks — see [Tasks operations](#tasks-ops)), so the automatic reindex calls upon a task that **has to already be present through the webUI**.
-The task name has to follow this naming scheme: `_reindex_$REPONAME`, thus for the repo `dnfLocal`, you would need to have a task named `_reindex_dnfLocal` already present. If that task is missing, the upload still succeeds and a warning is printed instead.
+The task name has to follow this naming scheme: `_reindex_$REPONAME`, thus for the repo `dnfLocal`, you would need to have a task named `_reindex_dnfLocal` already present. If that task is missing, the upload (or cleanup) still succeeds and a warning is printed instead.
 
 <a id="tasks-ops"></a>
 ## Tasks operations

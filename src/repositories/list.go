@@ -14,14 +14,48 @@ import (
 	"os"
 	"strings"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hfjson "github.com/jeanfrancoisgratton/helperFunctions/v5/prettyjson"
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
-	"github.com/jedib0t/go-pretty/v6/table"
-	"github.com/jedib0t/go-pretty/v6/text"
 	"nxtools/rest"
 	"nxtools/shared"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
+	hfjson "github.com/jeanfrancoisgratton/helperFunctions/v6/prettyjson"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v6/terminalfx"
+	"github.com/jedib0t/go-pretty/v6/table"
+	"github.com/jedib0t/go-pretty/v6/text"
 )
+
+// FetchRepositories returns the bare repository list: name, format, type and URL, without the
+// per-repository storage and asset-count lookups ListRepositories adds. A single request, so it
+// is cheap enough for shell completion.
+//
+// Endpoint:
+//
+//	GET /service/rest/v1/repositories
+func FetchRepositories() ([]RepositorySummary, *cerr.CustomError) {
+	c, err := rest.NewClientFromEnvFile(shared.Envfile)
+	if err != nil {
+		return nil, err
+	}
+	return fetchRepositories(c)
+}
+
+func fetchRepositories(c *rest.Client) ([]RepositorySummary, *cerr.CustomError) {
+	resp, e2 := c.Do(context.Background(), http.MethodGet, "/service/rest/v1/repositories", nil, nil, nil)
+	if e2 != nil {
+		return nil, e2
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, &cerr.CustomError{Title: "Unable to list repositories", Message: "HTTP status code: " + resp.Status, Code: resp.StatusCode}
+	}
+
+	var repos []RepositorySummary
+	if e3 := json.NewDecoder(resp.Body).Decode(&repos); e3 != nil {
+		return nil, &cerr.CustomError{Title: "Unable to parse server response", Message: e3.Error()}
+	}
+	return repos, nil
+}
 
 // ListRepositories prints all repositories the configured user can browse.
 //
@@ -34,20 +68,9 @@ func ListRepositories(displayOutput bool) ([]RepositorySummary, *cerr.CustomErro
 		return nil, err
 	}
 
-	resp, e2 := c.Do(context.Background(), http.MethodGet, "/service/rest/v1/repositories", nil, nil, nil)
-	if e2 != nil {
-		return nil, e2
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, &cerr.CustomError{Title: "Unable to list repositories", Message: "HTTP status code: " + resp.Status, Code: resp.StatusCode}
-	}
-
-	var repos []RepositorySummary
-	dec := json.NewDecoder(resp.Body)
-	if e3 := dec.Decode(&repos); e3 != nil {
-		return nil, &cerr.CustomError{Title: "Unable to parse server response", Message: e3.Error()}
+	repos, err := fetchRepositories(c)
+	if err != nil {
+		return nil, err
 	}
 
 	if repos, err = getStorageSpecs(c, repos); err != nil {

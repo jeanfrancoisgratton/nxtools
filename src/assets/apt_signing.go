@@ -12,13 +12,14 @@ import (
 	"path/filepath"
 	"strings"
 
+	"nxtools/repositories"
+	"nxtools/shared"
+
 	"github.com/ProtonMail/go-crypto/openpgp"
 	"github.com/ProtonMail/go-crypto/openpgp/armor"
 	"github.com/ProtonMail/go-crypto/openpgp/packet"
 	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hftx "github.com/jeanfrancoisgratton/helperFunctions/v5/terminalfx"
-	"nxtools/repositories"
-	"nxtools/shared"
+	hftx "github.com/jeanfrancoisgratton/helperFunctions/v6/terminalfx"
 )
 
 const aptSignKeyBits = 4096

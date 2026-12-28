@@ -14,6 +14,7 @@ var AlternateInfo bool
 var UploadDirectory string
 var JsonOutput bool
 var ReindexRepo = false
+var CleanupDryRun bool
 
 type componentUploadSpec struct {
 	FileField string

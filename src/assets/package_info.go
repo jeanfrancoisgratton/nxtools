@@ -13,12 +13,13 @@ import (
 	"os"
 	"strings"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
-	hfjson "github.com/jeanfrancoisgratton/helperFunctions/v5/prettyjson"
-	"github.com/jedib0t/go-pretty/v6/table"
-	"github.com/jedib0t/go-pretty/v6/text"
 	"nxtools/rest"
 	"nxtools/shared"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
+	hfjson "github.com/jeanfrancoisgratton/helperFunctions/v6/prettyjson"
+	"github.com/jedib0t/go-pretty/v6/table"
+	"github.com/jedib0t/go-pretty/v6/text"
 )
 
 // PackageInfo lists all indexed component entries for a given package name in a
@@ -77,6 +78,47 @@ func PackageInfo(repository, pkg string, displayOutput bool) ([]ComponentSummary
 
 	printComponentSummary(components)
 	return nil, nil
+}
+
+// PackageVersion is a package name along with its latest version.
+type PackageVersion struct {
+	Name          string
+	LatestVersion string
+}
+
+// ListPackages returns every package of a repository along with its latest version, resolved as
+// `assets ls -l` does (the component search is sorted by version, latest first). Raw components
+// are skipped: their name is a full asset path, which no package-name argument accepts.
+func ListPackages(repoName string) ([]PackageVersion, *cerr.CustomError) {
+	repoName = strings.TrimSpace(repoName)
+	if repoName == "" {
+		return nil, &cerr.CustomError{Title: "Missing parameters", Message: "repository name is required"}
+	}
+
+	c, err := rest.NewClientFromEnvFile(shared.Envfile)
+	if err != nil {
+		return nil, err
+	}
+
+	components, err := searchRepositoryComponents(c, repoName)
+	if err != nil {
+		return nil, err
+	}
+
+	seen := make(map[string]struct{})
+	var packages []PackageVersion
+	for _, component := range components {
+		name := strings.TrimSpace(component.Name)
+		if name == "" || strings.EqualFold(strings.TrimSpace(component.Format), "raw") {
+			continue
+		}
+		if _, dup := seen[name]; dup {
+			continue
+		}
+		seen[name] = struct{}{}
+		packages = append(packages, PackageVersion{Name: name, LatestVersion: strings.TrimSpace(component.Version)})
+	}
+	return packages, nil
 }
 
 func searchComponentsByPackage(c *rest.Client, pkg, repository string) ([]ComponentSummary, *cerr.CustomError) {

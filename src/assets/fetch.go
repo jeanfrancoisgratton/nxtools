@@ -9,8 +9,9 @@ import (
 	"fmt"
 	"strings"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
 	"nxtools/shared"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
 )
 
 // FetchLatestAsset downloads the latest version of the package named pkg from

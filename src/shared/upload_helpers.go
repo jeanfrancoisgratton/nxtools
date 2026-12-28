@@ -18,8 +18,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	cerr "github.com/jeanfrancoisgratton/customError/v3"
 	"nxtools/rest"
+
+	cerr "github.com/jeanfrancoisgratton/customError/v3"
 )
 
 func FormatSize(sz int64) string {

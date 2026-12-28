@@ -2,7 +2,7 @@
 %define _build_id_links none
 %define _name nxtools
 %define _prefix /opt
-%define _version 1.7.0
+%define _version 1.8.0
 %define _rel 1
 %define _arch x86_64
 %define _binaryname nxtools
@@ -59,6 +59,20 @@ install -Dpm 0755 %{_builddir}/%{name}-%{version}/%{_binaryname} %{buildroot}%{_
 
 
 %changelog
+* Mon Oct 19 2026 Binary package builder <builder@famillegratton.net> 1.7.0-1
+- Merge branch 'develop'
+- do not build on windows
+- bug : blob rm wouldn't work if artifacts were left in the blobstore)
+- chore: Version bump
+- Merge branch 'develop'
+- ARCHBUILDER: another cleanup fix
+- fixed directory cleanup
+- chore: ARCHBUILDER: do not build
+- chore: update changelog for 1.6.0-2
+- Merge branch 'develop'
+- chore: test build on new archbuilder
+- chore: update changelog for 1.6.0-1
+
 * Mon Oct 12 2026 Binary package builder <builder@famillegratton.net> 1.6.0-2
 - Merge branch 'develop'
 - chore: test build on new archbuilder

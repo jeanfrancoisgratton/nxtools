@@ -7,9 +7,10 @@ package cmd
 
 import (
 	"fmt"
+	"nxtools/env"
+
 	cerr "github.com/jeanfrancoisgratton/customError/v3"
 	"github.com/spf13/cobra"
-	"nxtools/env"
 )
 
 var envCmd = &cobra.Command{
@@ -99,4 +100,11 @@ var envInfoCmd = &cobra.Command{
 
 func init() {
 	envCmd.AddCommand(envListCmd, envRmCmd, envAddCmd, envInfoCmd)
+
+	// Shell completion: the environment files of $HOME/.config/JFG/nxtools
+	envCmd.ValidArgsFunction = noCompletion
+	envListCmd.ValidArgsFunction = completeArgs(dirCompletion)
+	envRmCmd.ValidArgsFunction = completeArgs(envFileNames)
+	envAddCmd.ValidArgsFunction = noCompletion
+	envInfoCmd.ValidArgsFunction = completeVariadic(envFileNames)
 }
