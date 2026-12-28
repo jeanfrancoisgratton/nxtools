@@ -175,7 +175,7 @@ func init() {
 
 	repoListCmd.Flags().BoolVar(&repositories.RepoListJSONOutput, "json", false, "Output repository information as JSON")
 	repoMigrateCmd.Flags().BoolVarP(&repositories.KeepSource, "keep", "k", false, "Keep source repository assets")
-	// Reuses the same flag var as `assets list --latest`/`assets latest`, rather than
+	// Reuses the same flag var as `assets list --latest`, rather than
 	// introducing a second "latest-only" switch: migrateAssets feeds it straight into
 	// assets.ListAssets, the exact mechanism those commands already use to resolve the
 	// latest version of a package.
@@ -213,6 +213,27 @@ func init() {
 	repoCreateCmd.Flags().StringVar(&repositories.RepoSignKeyDir, "sign", "",
 		"Alpine/APT only: generate a signing keypair, register it with Nexus, and save both halves locally (optionally --sign=PATH to choose the save directory, default is the current directory)")
 	repoCreateCmd.Flags().Lookup("sign").NoOptDefVal = "."
+
+	// Shell completion. migrate's NEW_REPO may not exist yet (migrate creates it), but offering the
+	// existing repositories costs nothing when it does
+	repoCmd.ValidArgsFunction = noCompletion
+	repoListCmd.ValidArgsFunction = noCompletion
+	repoCreateCmd.ValidArgsFunction = completeArgs(noCompletion, blobstoreNames)
+	repoDeleteCmd.ValidArgsFunction = completeArgs(repositoryNames)
+	repoQueryTypeCmd.ValidArgsFunction = completeArgs(repositoryNames)
+	repoListSupportedCmd.ValidArgsFunction = noCompletion
+	repoMigrateCmd.ValidArgsFunction = completeArgs(repositoryNames, repositoryNames)
+	mustRegisterFlagCompletion(repoCreateCmd, "format", repoFormats)
+	mustRegisterFlagCompletion(repoCreateCmd, "type", fixedValues("hosted", "proxy", "group"))
+	mustRegisterFlagCompletion(repoCreateCmd, "writepolicy", fixedValues("ALLOW", "ALLOW_ONCE", "DENY"))
+	mustRegisterFlagCompletion(repoCreateCmd, "versionpolicy", fixedValues("RELEASE", "SNAPSHOT", "MIXED"))
+	mustRegisterFlagCompletion(repoCreateCmd, "layoutpolicy", fixedValues("STRICT", "PERMISSIVE"))
+	mustRegisterFlagCompletion(repoCreateCmd, "contentdisposition", fixedValues("INLINE", "ATTACHMENT"))
+	mustRegisterFlagCompletion(repoCreateCmd, "deploypolicy", fixedValues("STRICT", "PERMISSIVE"))
+	mustRegisterFlagCompletion(repoCreateCmd, "keyfile", fileCompletion)
+	mustRegisterFlagCompletion(repoCreateCmd, "sign", dirCompletion)
+	mustRegisterFlagCompletion(repoMigrateCmd, "keyfile", fileCompletion)
+	mustRegisterFlagCompletion(repoMigrateCmd, "sign", dirCompletion)
 
 	// Mark "a" and "b" as mutually exclusive
 	repoCreateCmd.MarkFlagsMutuallyExclusive("http", "https")

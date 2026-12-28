@@ -59,4 +59,10 @@ func init() {
 	rootCmd.Flags().BoolP("version", "V", false, "Show version and exit")
 	rootCmd.PersistentFlags().StringVarP(&shared.Envfile, "env", "e", "defaultEnv.json", "Environment file to load in from $HOME/.config/JFG/nxtools")
 	rootCmd.PersistentFlags().BoolVarP(&shared.QuietOutput, "quiet", "q", false, "Output will be as quiet as possible")
+
+	// Shell completion
+	mustRegisterFlagCompletion(rootCmd, "env", envFileNames)
+	for _, c := range []*cobra.Command{versionCmd, completionBashCmd, completionZshCmd} {
+		c.ValidArgsFunction = noCompletion
+	}
 }

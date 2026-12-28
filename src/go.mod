@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/ProtonMail/go-crypto v1.5.2
 	github.com/jeanfrancoisgratton/customError/v3 v3.1.1
-	github.com/jeanfrancoisgratton/helperFunctions/v5 v5.11.0
+	github.com/jeanfrancoisgratton/helperFunctions/v6 v6.1.0
 	github.com/jedib0t/go-pretty/v6 v6.10.0
 	github.com/spf13/cobra v1.10.2
 )
@@ -22,7 +22,6 @@ require (
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/cloudflare/circl v1.6.5 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/jeanfrancoisgratton/helperFunctions/v6 v6.1.0 // indirect
 	github.com/jwalton/gchalk v1.3.0 // indirect
 	github.com/jwalton/go-supportscolor v1.2.0 // indirect
 	github.com/lucasb-eyer/go-colorful v1.5.0 // indirect

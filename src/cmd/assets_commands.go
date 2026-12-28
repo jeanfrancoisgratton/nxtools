@@ -22,10 +22,11 @@ var assetsCmd = &cobra.Command{
 	Example: "nxtools assets list myRepo\n" +
 		"  nxtools assets upload myRepo /path/to/package.deb\n" +
 		"  nxtools assets download ASSET_URL /path/to/dest\n" +
-		"  nxtools assets latest myRepo myPackage\n" +
+		"  nxtools assets fetch myRepo myPackage\n" +
 		"  nxtools assets info ASSET_ID\n" +
 		"  nxtools assets pkginfo myRepo myPackage\n" +
-		"  nxtools assets delete ASSET_ID [ASSET_ID2 ...]",
+		"  nxtools assets delete ASSET_ID [ASSET_ID2 ...]\n" +
+		"  nxtools assets cleanup myRepo [myPackage1 myPackage2 ...]",
 	Short: "Asset-related sub-command",
 	Run: func(cmd *cobra.Command, args []string) {
 		fmt.Println("Valid subcommands are: { list | info | upload }")
@@ -93,7 +94,7 @@ var assetsDownloadCmd = &cobra.Command{
 
 var assetsLatestCmd = &cobra.Command{
 	Use:     "fetch REPO_NAME PKG_NAME",
-	Example: "nxtools assets latest [-e defaultEnv.json] REPO_NAME PKG_NAME",
+	Example: "nxtools assets fetch [-e defaultEnv.json] REPO_NAME PKG_NAME",
 	Args:    cobra.ExactArgs(2),
 	Short:   "Downloads the latest version of a package from a repository",
 	Long: `This subcommand downloads the latest version of the named package from the given repository.
@@ -119,6 +120,24 @@ var assetsDeleteCmd = &cobra.Command{
 	},
 }
 
+var assetsCleanupCmd = &cobra.Command{
+	Use:     "cleanup REPO_NAME [PKG_NAME1 PKG_NAME2 ...]",
+	Example: "nxtools assets cleanup [-e defaultEnv.json] [-n] REPO_NAME [PKG_NAME1 PKG_NAME2 ...]",
+	Args:    cobra.MinimumNArgs(1),
+	Short:   "Deletes all but the latest version of one or more packages in a repository",
+	Long: `This subcommand deletes every asset of the named packages, except those of their latest version.
+If no package name is given, every package in the repository is cleaned up.
+The latest version is resolved as with "assets ls -l", separately for each architecture and directory
+(e.g. alpine branch/section), so an older build that is still the latest of its own architecture is kept.
+yum and apt repositories are reindexed afterwards. raw and docker repositories are not supported.`,
+	Run: func(cmd *cobra.Command, args []string) {
+		if err := assets.CleanupAssets(args[0], args[1:]); err != nil {
+			fmt.Println(err.Error())
+			os.Exit(1)
+		}
+	},
+}
+
 var assetsComponentInfoCmd = &cobra.Command{
 	Use:     "pkginfo REPO_NAME PKG_NAME",
 	Example: "nxtools assets pkginfo [-e defaultEnv.json] REPO_NAME PKG_NAME",
@@ -134,13 +153,28 @@ and the name of the repository where the package is housed.`,
 }
 
 func init() {
-	assetsCmd.AddCommand(assetsListCmd, assetInfoCmd, assetsUploadCmd, assetsDownloadCmd, assetsLatestCmd, assetsDeleteCmd, assetsComponentInfoCmd)
+	assetsCmd.AddCommand(assetsListCmd, assetInfoCmd, assetsUploadCmd, assetsDownloadCmd, assetsLatestCmd, assetsDeleteCmd, assetsComponentInfoCmd, assetsCleanupCmd)
 
 	assetsListCmd.Flags().BoolVarP(&assets.LatestAssetsOnly, "latest", "l", false, "Only list the latest version of each logical asset/component")
 	assetsListCmd.Flags().BoolVarP(&assets.AlternateInfo, "alternate", "a", false, "Show alternate asset information")
 	assetsUploadCmd.Flags().StringVarP(&assets.UploadDirectory, "directory", "d", "/", "Target directory inside the repository (defaults inferred for raw and yum); for alpine, mandatory <version>/<repository> coordinates, e.g. -d edge/main")
+	assetsCleanupCmd.Flags().BoolVarP(&assets.CleanupDryRun, "dry-run", "n", false, "Only show what would be deleted, without deleting anything")
 	assetsUploadCmd.Flags().BoolVarP(&assets.ReindexRepo, "reindex", "r", false, "Reindex repo after the upload")
 
 	assetInfoCmd.Flags().BoolVarP(&assets.JsonOutput, "json", "j", false, "Output asset information as JSON")
 	assetsComponentInfoCmd.Flags().BoolVarP(&assets.JsonOutput, "json", "j", false, "Output asset information as JSON")
+
+	// Shell completion: repository and package names. Asset IDs and download URLs are opaque and
+	// span every repository (no REPO_NAME argument narrows them down): get them from `assets ls`
+	assetsCmd.ValidArgsFunction = noCompletion
+	assetsListCmd.ValidArgsFunction = completeArgs(repositoryNames)
+	assetInfoCmd.ValidArgsFunction = noCompletion
+	assetsUploadCmd.ValidArgsFunction = completeArgs(repositoryNames, fileCompletion)
+	assetsDownloadCmd.ValidArgsFunction = completeArgs(noCompletion, fileCompletion)
+	assetsLatestCmd.ValidArgsFunction = completeArgs(repositoryNames, packageNames)
+	assetsDeleteCmd.ValidArgsFunction = noCompletion
+	assetsComponentInfoCmd.ValidArgsFunction = completeArgs(repositoryNames, packageNames)
+	assetsCleanupCmd.ValidArgsFunction = completeVariadic(repositoryNames, packageNames)
+	// -d is a directory inside the repository (or alpine coordinates), not a local one
+	mustRegisterFlagCompletion(assetsUploadCmd, "directory", noCompletion)
 }

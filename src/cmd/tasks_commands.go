@@ -268,4 +268,15 @@ func init() {
 	taskCreateBlobCompactCmd.Flags().IntSliceVar(&blobCompactDays, "days", nil, "Recurring days: 1-7 for weekly (1=Sunday), 1-31 or 999 (last day) for monthly")
 	taskCreateBlobCompactCmd.Flags().StringVar(&blobCompactCron, "cron", "", "Cron expression; required when --schedule=cron")
 	taskCreateBlobCompactCmd.Flags().BoolVar(&blobCompactDisabled, "disabled", false, "Create the task in a disabled state")
+
+	// Shell completion: task IDs (described by their name), only those the command can act on
+	taskCmd.ValidArgsFunction = noCompletion
+	taskListCmd.ValidArgsFunction = noCompletion
+	taskRunCmd.ValidArgsFunction = completeVariadic(notRunningTaskIDs)
+	taskStopCmd.ValidArgsFunction = completeVariadic(runningTaskIDs)
+	taskDeleteCmd.ValidArgsFunction = completeVariadic(allTaskIDs)
+	taskCreateCmd.ValidArgsFunction = noCompletion
+	taskCreateBlobCompactCmd.ValidArgsFunction = completeArgs(noCompletion, blobstoreNames)
+	mustRegisterFlagCompletion(taskCreateBlobCompactCmd, "schedule", fixedValues("manual", "once", "hourly", "daily", "weekly", "monthly", "cron"))
+	mustRegisterFlagCompletion(taskCreateBlobCompactCmd, "notify", fixedValues("failure", "success+failure"))
 }

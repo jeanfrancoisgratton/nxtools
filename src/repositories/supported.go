@@ -43,6 +43,25 @@ var supportedformats = []FormatStatusStruct{
 	{Name: "yum", SupportsHosted: &TrueVal, SupportsGrouped: &FalseVal, SupportsProxied: &FalseVal},
 }
 
+// SupportedFormatNames returns the formats nxtools can create a repository of, for the given
+// repository type (hosted, proxy or group; anything else is treated as hosted).
+func SupportedFormatNames(repoType string) []string {
+	var names []string
+	for _, f := range supportedformats {
+		supported := f.SupportsHosted
+		switch repoType {
+		case "proxy":
+			supported = f.SupportsProxied
+		case "group":
+			supported = f.SupportsGrouped
+		}
+		if supported != nil && *supported {
+			names = append(names, f.Name)
+		}
+	}
+	return names
+}
+
 func getLogicalVal(supportedField *bool) string {
 	switch supportedField {
 	case &TrueVal:

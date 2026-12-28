@@ -24,18 +24,26 @@ func DeleteAssets(assets []string) *cerr.CustomError {
 	}
 
 	for _, asset := range assets {
-		resp, e2 := c.Do(context.Background(), http.MethodDelete, "/service/rest/v1/assets/"+asset, nil, nil, nil)
-		if e2 != nil {
+		if e2 := deleteAssetByID(c, asset); e2 != nil {
 			return e2
-		}
-		defer resp.Body.Close()
-
-		if resp.StatusCode != 204 {
-			return &cerr.CustomError{Title: "Unable to fetch asset info", Message: "HTTP status code: " + resp.Status}
 		}
 		if !shared.QuietOutput {
 			fmt.Println(hftx.EnabledSign("Deleted " + asset))
 		}
+	}
+	return nil
+}
+
+// deleteAssetByID deletes a single asset through DELETE /service/rest/v1/assets/{id}.
+func deleteAssetByID(c *rest.Client, id string) *cerr.CustomError {
+	resp, err := c.Do(context.Background(), http.MethodDelete, "/service/rest/v1/assets/"+id, nil, nil, nil)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusNoContent {
+		return &cerr.CustomError{Title: "Unable to delete asset " + id, Message: "HTTP status code: " + resp.Status}
 	}
 	return nil
 }

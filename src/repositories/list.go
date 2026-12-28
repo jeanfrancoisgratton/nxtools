@@ -24,17 +24,22 @@ import (
 	"github.com/jedib0t/go-pretty/v6/text"
 )
 
-// ListRepositories prints all repositories the configured user can browse.
+// FetchRepositories returns the bare repository list: name, format, type and URL, without the
+// per-repository storage and asset-count lookups ListRepositories adds. A single request, so it
+// is cheap enough for shell completion.
 //
 // Endpoint:
 //
 //	GET /service/rest/v1/repositories
-func ListRepositories(displayOutput bool) ([]RepositorySummary, *cerr.CustomError) {
+func FetchRepositories() ([]RepositorySummary, *cerr.CustomError) {
 	c, err := rest.NewClientFromEnvFile(shared.Envfile)
 	if err != nil {
 		return nil, err
 	}
+	return fetchRepositories(c)
+}
 
+func fetchRepositories(c *rest.Client) ([]RepositorySummary, *cerr.CustomError) {
 	resp, e2 := c.Do(context.Background(), http.MethodGet, "/service/rest/v1/repositories", nil, nil, nil)
 	if e2 != nil {
 		return nil, e2
@@ -46,9 +51,26 @@ func ListRepositories(displayOutput bool) ([]RepositorySummary, *cerr.CustomErro
 	}
 
 	var repos []RepositorySummary
-	dec := json.NewDecoder(resp.Body)
-	if e3 := dec.Decode(&repos); e3 != nil {
+	if e3 := json.NewDecoder(resp.Body).Decode(&repos); e3 != nil {
 		return nil, &cerr.CustomError{Title: "Unable to parse server response", Message: e3.Error()}
+	}
+	return repos, nil
+}
+
+// ListRepositories prints all repositories the configured user can browse.
+//
+// Endpoint:
+//
+//	GET /service/rest/v1/repositories
+func ListRepositories(displayOutput bool) ([]RepositorySummary, *cerr.CustomError) {
+	c, err := rest.NewClientFromEnvFile(shared.Envfile)
+	if err != nil {
+		return nil, err
+	}
+
+	repos, err := fetchRepositories(c)
+	if err != nil {
+		return nil, err
 	}
 
 	if repos, err = getStorageSpecs(c, repos); err != nil {

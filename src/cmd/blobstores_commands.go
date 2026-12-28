@@ -97,4 +97,16 @@ func init() {
 	blobAddCmd.Flags().StringVar(&blobstores.SoftQuotaType, "sqtype", "spaceUsedQuota", "Softquota type, 'spaceRemainingQuota' or 'spaceUsedQuota'")
 	blobAddCmd.Flags().Int64Var(&blobstores.SoftQuotaLimit, "sqlimit", 0, "Soft quota limit")
 	_ = blobAddCmd.MarkFlagRequired("type")
+
+	// Shell completion
+	blobCmd.ValidArgsFunction = noCompletion
+	blobListCmd.ValidArgsFunction = noCompletion
+	blobRemoveCmd.ValidArgsFunction = completeArgs(blobstoreNames)
+	blobAddCmd.ValidArgsFunction = noCompletion
+	blobCompactCmd.ValidArgsFunction = completeArgs(blobstoreNames)
+	// Only file blob stores can be created so far (see blobstores.CreateBlob)
+	mustRegisterFlagCompletion(blobAddCmd, "type", fixedValues("file"))
+	mustRegisterFlagCompletion(blobAddCmd, "sqtype", fixedValues("spaceUsedQuota", "spaceRemainingQuota"))
+	// --path is a path on the Nexus server, not a local one
+	mustRegisterFlagCompletion(blobAddCmd, "path", noCompletion)
 }

@@ -100,4 +100,11 @@ var envInfoCmd = &cobra.Command{
 
 func init() {
 	envCmd.AddCommand(envListCmd, envRmCmd, envAddCmd, envInfoCmd)
+
+	// Shell completion: the environment files of $HOME/.config/JFG/nxtools
+	envCmd.ValidArgsFunction = noCompletion
+	envListCmd.ValidArgsFunction = completeArgs(dirCompletion)
+	envRmCmd.ValidArgsFunction = completeArgs(envFileNames)
+	envAddCmd.ValidArgsFunction = noCompletion
+	envInfoCmd.ValidArgsFunction = completeVariadic(envFileNames)
 }
